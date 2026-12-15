@@ -36,3 +36,8 @@ class wr_dvr extends uvm_driver #(fifo_tx);
   endtask
 
 endclass
+
+
+
+
+
