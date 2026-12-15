@@ -1,4 +1,5 @@
-interface fifo_intrf(input logic wr_clk,rd_clk,rst);
+
+	   interface fifo_intrf(input logic wr_clk,rd_clk,rst);
     logic wr_en;
 	logic [`WIDTH-1:0]wdata;
 	logic full,overflow;
