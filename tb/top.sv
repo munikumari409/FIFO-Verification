@@ -1,3 +1,4 @@
+
 `include "uvm_pkg.sv"
 import uvm_pkg::*;
 `include "fifo_cmn.sv"
@@ -16,6 +17,7 @@ import uvm_pkg::*;
 `include "fifo_env.sv"
 `include "seq_lib.sv"
 `include "test_lib.sv"
+`include "fifo_assertions.sv"
 module top;
   bit wr_clk,rd_clk,rst;
 initial begin
@@ -40,6 +42,20 @@ end
 				 .overflow(pif.overflow),
 				 .empty(pif.empty),
 				 .underflow(pif.underflow));
+
+//assertions instantiation
+    
+fifo_assertions u_fifo_assertions (
+    .wr_clk   (wr_clk),
+    .rd_clk   (rd_clk),
+    .rst      (rst),
+    .wr_en    (pif.wr_en),
+    .rd_en    (pif.rd_en),
+    .full     (pif.full),
+    .empty    (pif.empty),
+    .overflow (pif.overflow),
+    .underflow(pif.underflow)
+);
 
   initial begin
     rst=1;
