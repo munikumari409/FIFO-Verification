@@ -2,85 +2,43 @@
 
 
   
+
 class rd_dvr extends uvm_driver #(fifo_tx);
+    virtual fifo_intrf vif;
 
-  fifo_tx req;
-  virtual fifo_intrf vif;
+    `uvm_component_utils(rd_dvr)
+    `NEW_CMP
 
-  `uvm_component_utils(rd_dvr)
-  `NEW_CMP
+    function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+        if (!uvm_config_db#(virtual fifo_intrf)::get(this, "", "vif", vif))
+            `uvm_fatal("RD_DRV", "Read virtual interface not found")
+    endfunction
 
+    task run_phase(uvm_phase phase);
+    fifo_tx req;
 
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-
-    if (!uvm_config_db#(virtual fifo_intrf)::get(
-        this, "", "vif", vif))
-      `uvm_fatal("RD_DRV", "Read virtual interface not found")
-
-  endfunction
-
-
-  task run_phase(uvm_phase phase);
-
-    // Wait until reset is released
-    wait(vif.rst == 0);
-
-    // Initialize read enable
-    vif.rd_en = 0;
+    wait (vif.rst === 1'b0);
+    vif.rd_dvr_cb.rd_en <= 1'b0;
 
     forever begin
+        seq_item_port.get_next_item(req);
 
-      // Get transaction from sequencer
-      seq_item_port.get_next_item(req);
+        drive_tx(req);
 
-      // Drive read transaction
-      drive_tx(req);
+        repeat (req.rd_dly)
+            @(vif.rd_dvr_cb);
 
-      // Complete transaction
-      seq_item_port.item_done();
-
-      // Apply read delay
-      repeat(req.rd_dly)
-        @(vif.rd_dvr_cb);
-
+        seq_item_port.item_done();
     end
+endtask
+task drive_tx(fifo_tx tr);
+        @(vif.rd_dvr_cb);
+        vif.rd_dvr_cb.rd_en <= tr.rd_en;
 
-  endtask
-
-
-  task drive_tx(fifo_tx tx);
-
-    // Drive read enable at negative edge
-    @(vif.rd_dvr_cb);
-
-    vif.rd_en = tx.rd_en;
-
-    // DUT samples read enable at positive edge
-    @(vif.rd_dvr_cb);
-
-    // Wait for registered read data
-    #2;
-
-    if (tx.rd_en && !vif.empty)
-      tx.rdata = vif.rdata;
-    else
-      tx.rdata = 0;
-
-    `uvm_info("RD_DRV",
-      $sformatf(
-        "rd_en=%0b rdata=%0d empty=%0b",
-        tx.rd_en, tx.rdata, vif.empty
-      ),
-      UVM_MEDIUM
-    )
-
-    // Deassert read enable at negative edge
-    @(vif.rd_dvr_cb);
-
-    vif.rd_en = 0;
-
-  endtask
-
+        // One read request is sampled at the following rising edge.
+        // Deassert at that same clocking event, not one edge later.
+        @(vif.rd_dvr_cb);
+        vif.rd_dvr_cb.rd_en <= 1'b0;
+    endtask
 endclass
-
