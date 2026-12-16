@@ -142,11 +142,11 @@ The report includes covergroup, directive, and assertion coverage.
 - Assertion coverage reached 42.85%.
 - The report contains uncovered bins that can be investigated through additional verification scenarios.
 
-The QuestaSim report displays 56.52% and 54.28% in adjacent total-coverage summary fields. The coverage-type percentages above are reported separately to make the results clear.
+The QuestaSim report displays 56.52% and 54.28% in adjacent total-coverage summary fields. The coverage-type percentages above are reported separately.
 
 ### Coverage Report Screenshot
 
-![QuestaSim Coverage Report](docs/coverage_report.png)
+![QuestaSim Coverage Report](docs/fifo_coverage_report.png)
 
 ## Simulation Waveforms
 
@@ -225,7 +225,7 @@ FIFO-Verification/
 │   ├── simultaneous_test.png
 │   ├── underflow_test.png
 │   ├── overflow_test.png
-│   └── coverage_report.png
+│   └── fifo_coverage_report.png
 │
 ├── rtl/
 │   └── FIFO design files
