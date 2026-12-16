@@ -1,1 +1,1 @@
-typedef uvm_sequencer #(fifo_tx)rd_sqr;
+typedef uvm_sequencer #(fifo_tx) rd_sqr;
