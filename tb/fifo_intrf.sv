@@ -1,30 +1,46 @@
 
-	   interface fifo_intrf(input logic wr_clk,rd_clk,rst);
-    logic wr_en;
-	logic [`WIDTH-1:0]wdata;
-	logic full,overflow;
-   
-    logic rd_en;
-	logic [`WIDTH-1:0]rdata;
-	logic empty,underflow;
+	  
+`ifndef FIFO_INTRF_SV
+`define FIFO_INTRF_SV
 
-	clocking wr_dvr_cb @(posedge wr_clk);
-	    default input #0 output #1;
-		input full,overflow;
-		output wr_en,wdata;
-	endclocking
+interface fifo_intrf(input logic wr_clk, input logic rd_clk, input logic rst);
+
+    logic wr_en;
+    logic [`WIDTH-1:0] wdata;
+    logic full, overflow;
+
+    logic rd_en;
+    logic [`WIDTH-1:0] rdata;
+    logic empty, underflow;
+
+    // Write driver clocking block
+    clocking wr_dvr_cb @(posedge wr_clk);
+        default input #1step output #1ns;
+        input full, overflow;
+        output wr_en, wdata;
+    endclocking
+
+    // Read driver clocking block
     clocking rd_dvr_cb @(posedge rd_clk);
-	    default input #0 output #1;
-		input empty,underflow,rdata;
-		output rd_en;
-	endclocking
+        default input #1step output #1ns;
+        input empty, underflow, rdata;
+        output rd_en;
+    endclocking
+
+    // Write monitor clocking block
     clocking wr_mon_cb @(posedge wr_clk);
-	    default input #1;
-		input wr_en,wdata,full,overflow;
-	endclocking
-	 clocking rd_mon_cb @(posedge rd_clk);
-	    default input #1;
-		input rd_en,rdata,empty,underflow;
-	endclocking
+        default input #1step;
+        input wr_en, wdata, full, overflow;
+    endclocking
+
+    // Read monitor clocking block
+    clocking rd_mon_cb @(posedge rd_clk);
+        default input #1step;
+        input rd_en, empty, underflow;
+        input #1ns rdata;
+    endclocking
 
 endinterface
+
+`endif
+
